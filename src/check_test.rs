@@ -370,6 +370,45 @@ fn run_case(case: &CheckCase) {
         expected_findings: Some(&["may need to be reflected in"]),
         ..DEFAULTS
     } },
+    caddyfile_path_wildcard_not_block_comment = { CheckCase {
+        files: files!{
+            "Caddyfile" => "
+                :8080 {
+                \t@api path /api/*
+                \t# LINT.IfChange(port)
+                \treverse_proxy 127.0.0.1:9000
+                \t# LINT.ThenChange(//server.py:port)
+                }
+            ",
+            "server.py" => "
+                # LINT.IfChange(port)
+                PORT = 9000
+                # LINT.ThenChange(//Caddyfile:port)
+            ",
+        },
+        changes: Some(const { &[sub("Caddyfile", &[4])] }),
+        expected_findings: Some(&["server.py"]),
+        expected_finding_count: Some(1),
+        expected_errors: Some(&[]),
+        ..DEFAULTS
+    } },
+    caddy_extension = { CheckCase {
+        files: files!{
+            "site.caddy" => "
+                handle /static/* {
+                \t# LINT.IfChange
+                \troot * /srv
+                \t# LINT.ThenChange(//b.caddy)
+                }
+            ",
+            "b.caddy" => "x\n",
+        },
+        changes: Some(const { &[sub("site.caddy", &[3])] }),
+        expected_findings: Some(&["b.caddy"]),
+        expected_finding_count: Some(1),
+        expected_errors: Some(&[]),
+        ..DEFAULTS
+    } },
     vue_slash = { CheckCase {
         files: files!{
             "test.vue" => "

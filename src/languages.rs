@@ -172,6 +172,15 @@ pub static LANGUAGES: &[Language] = &[
         skip_patterns: BACKTICK_SKIP,
     },
     // ── # line ──
+    // Caddy has no block comments, so `/*` in a path matcher like `/api/*`
+    // is plain text. Backtick tokens are raw and may span lines.
+    Language {
+        name: "Caddyfile",
+        extensions: r"((^|/)Caddyfile$|\.caddy$)",
+        line_comments: HASH_LINE,
+        block_comments: NO_BLOCK,
+        skip_patterns: BACKTICK_FIXED_SKIP,
+    },
     Language {
         name: "CMake",
         extensions: r"(\.cmake$|(^|/)CMakeLists\.txt$)",
