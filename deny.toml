@@ -11,6 +11,12 @@ targets = []
 
 [advisories]
 version = 2
+ignore = [
+  # chrono is only unmaintained; no vulnerability is reported. It comes in
+  # through patchkit (diff parsing), and no patchkit release drops it yet.
+  # Remove this entry once patchkit stops depending on chrono.
+  { id = "RUSTSEC-2026-0543", reason = "unmaintained only, transitive via patchkit, no alternative release" },
+]
 
 # ─── Licenses ─────────────────────────────────────────────────────────────────
 # Ensure every dependency uses a permissive, OSI-approved license.
