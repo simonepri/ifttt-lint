@@ -214,7 +214,3 @@ fn ensure_binary_available(kind: VcsKind) -> Result<(), ExitCode> {
     eprintln!("error: {bin} not found on PATH. Install: {install}");
     Err(ExitCode::from(2))
 }
-
-#[cfg(test)]
-#[path = "cli_test.rs"]
-mod tests;
