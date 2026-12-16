@@ -448,6 +448,44 @@ fn run_case(case: &CheckCase) {
         expected_findings: Some(&["may need to be reflected in"]),
         ..DEFAULTS
     } },
+    sql_dash_in_dollar_quoted_body = { CheckCase {
+        // A PostgreSQL function body is code, so its comments hold directives.
+        // `$1` is a positional parameter, not a dollar-quote delimiter.
+        files: files!{
+            "a.sql" => "
+                CREATE FUNCTION example_fn(x int) RETURNS int AS $$
+                  -- LINT.IfChange(example_fn)
+                  SELECT $1 + 1;
+                  -- LINT.ThenChange(//b.sql)
+                $$ LANGUAGE sql;
+            ",
+            "b.sql" => "x\n",
+        },
+        changes: Some(const { &[sub("a.sql", &[3])] }),
+        expected_findings: Some(&["b.sql"]),
+        expected_finding_count: Some(1),
+        expected_errors: Some(&[]),
+        ..DEFAULTS
+    } },
+    sql_block_comment_in_tagged_dollar_quoted_body = { CheckCase {
+        files: files!{
+            "a.sql" => "
+                CREATE FUNCTION example_fn() RETURNS void AS $body$
+                BEGIN
+                  /* LINT.IfChange */
+                  PERFORM 1;
+                  /* LINT.ThenChange(//b.sql) */
+                END
+                $body$ LANGUAGE plpgsql;
+            ",
+            "b.sql" => "x\n",
+        },
+        changes: Some(const { &[sub("a.sql", &[4])] }),
+        expected_findings: Some(&["b.sql"]),
+        expected_finding_count: Some(1),
+        expected_errors: Some(&[]),
+        ..DEFAULTS
+    } },
     directive_in_string_literal_ignored = { CheckCase {
         files: files! {
             "test.rs" => "let s = \"LINT.ThenChange(//foo.rs)\";

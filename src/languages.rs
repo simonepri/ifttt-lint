@@ -314,12 +314,15 @@ pub static LANGUAGES: &[Language] = &[
         block_comments: NO_BLOCK,
         skip_patterns: LONG_BRACKET_SKIP,
     },
+    // Dollar-quoted text (`$$…$$`, `$tag$…$tag$`) is not skipped: it almost
+    // always holds a PostgreSQL function or `DO` body, which is code whose
+    // `--` and `/* */` comments may carry directives.
     Language {
         name: "SQL",
         extensions: r"\.sql$",
         line_comments: DASH_LINE,
         block_comments: SLASH_BLOCK,
-        skip_patterns: DOLLAR_QUOTE_SKIP,
+        skip_patterns: STRING_SKIP,
     },
     // ── % line ──
     Language {
@@ -485,12 +488,6 @@ const CPP_RAW_SKIP: &[SkipPattern] = &[
 const CS_STRING_SKIP: &[SkipPattern] = &[
     SkipPattern::Dynamic(CsVerbatim::try_open),
     SkipPattern::Dynamic(CsRaw::try_open),
-    SkipPattern::Dynamic(DqString::try_open),
-    SkipPattern::Dynamic(SqString::try_open),
-];
-
-const DOLLAR_QUOTE_SKIP: &[SkipPattern] = &[
-    SkipPattern::Dynamic(DollarQuote::try_open),
     SkipPattern::Dynamic(DqString::try_open),
     SkipPattern::Dynamic(SqString::try_open),
 ];
@@ -772,22 +769,6 @@ impl CsVerbatim {
 
     fn find_close_offset(&self, after: &str) -> Option<usize> {
         Some(after.len())
-    }
-}
-
-/// SQL dollar-quoted strings (`$$…$$`, `$tag$…$tag$`).
-#[derive(Debug)]
-pub struct DollarQuote;
-
-impl DollarQuote {
-    pub fn try_open(s: &str) -> Option<(SkipClose, usize)> {
-        static RE: OnceLock<Regex> = OnceLock::new();
-        let re = RE.get_or_init(|| Regex::new(r#"^\$([A-Za-z_]\w*)?\$"#).unwrap());
-        let caps = re.captures(s)?;
-        let m = caps.get(0)?;
-        let tag = caps.get(1).map(|c| c.as_str()).unwrap_or("");
-        let close = format!("${tag}$");
-        Some((FixedClose::into_skip_close(close), m.end()))
     }
 }
 
