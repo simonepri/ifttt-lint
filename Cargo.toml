@@ -39,6 +39,13 @@ tempfile = "3"
 unindent = "0.2"
 yare = "3"
 
+# Runs as an integration test so Cargo sets `CARGO_BIN_EXE_ifttt-lint`. Unit
+# tests have no such variable, and since Cargo moved test binaries into its
+# build-dir layout, assert_cmd can no longer find the binary from them.
+[[test]]
+name = "cli"
+path = "src/cli_test.rs"
+
 [[bench]]
 name = "check_bench"
 path = "src/check_bench.rs"
