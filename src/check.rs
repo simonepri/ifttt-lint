@@ -658,11 +658,7 @@ fn is_triggered(pair: &DirectivePair, sorted: Option<&SortedLines>) -> bool {
     } else {
         pair.then_line.get()
     };
-    if SortedLines::any_in_range(&sorted.removed_new_pos, content_start, removal_end) {
-        return true;
-    }
-
-    false
+    SortedLines::any_in_range(&sorted.removed_new_pos, content_start, removal_end)
 }
 
 /// Matches against both `target.raw` (verbatim text) and the resolved file path,
